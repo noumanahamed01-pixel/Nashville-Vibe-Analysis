@@ -101,6 +101,7 @@ def run_transformations():
                 _rescued_data = EXCLUDED._rescued_data;
         """,
         "tip": """
+            TRUNCATE TABLE core.tip RESTART IDENTITY;
             INSERT INTO core.tip (
                 business_id, compliment_count, date, text, user_id, _rescued_data
             )
@@ -114,6 +115,7 @@ def run_transformations():
             FROM raw.tip;
         """,
         "user": """
+            TRUNCATE TABLE core.user RESTART IDENTITY;
             INSERT INTO core.user (
                 average_stars, compliment_cool, compliment_cute, compliment_funny,
                 compliment_hot, compliment_list, compliment_more, compliment_note,
@@ -201,12 +203,10 @@ def run_transformations():
         if conn:
             conn.rollback()
         print(f"Error during transformation: {e}")
+        raise
     finally:
         if conn:
             conn.close()
 
 if __name__ == "__main__":
     run_transformations()
-
-
- 
