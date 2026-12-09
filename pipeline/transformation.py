@@ -172,7 +172,7 @@ def run_transformations():
                 _rescued_data = EXCLUDED._rescued_data;
         """,
     }
-    
+        
 # This block calls connection function, executes sql query, saves the changes and closes the connections.
 
     conn = None
@@ -181,9 +181,18 @@ def run_transformations():
         cursor = conn.cursor()
 
         for table_name, query in queries.items():
-            print(f"Transforming core.{table_name}...")
-            cursor.execute(query)
-            print(f"Processed {cursor.rowcount} rows in core.{table_name}.")
+            # Count before
+                 cursor.execute(f"SELECT count(*) FROM core.{table_name};")
+                 before = cursor.fetchone()[0]
+                 print(f"[{table_name}] Before: {before} rows")
+        
+            # Execute transformation
+                 cursor.execute(query)
+        
+            # Count after
+                 cursor.execute(f"SELECT count(*) FROM core.{table_name};")
+                 after = cursor.fetchone()[0]
+                 print(f"[{table_name}] After: {after} rows")
 
         conn.commit()
         print("All transformations committed successfully.")
@@ -195,7 +204,6 @@ def run_transformations():
     finally:
         if conn:
             conn.close()
-
 
 if __name__ == "__main__":
     run_transformations()
