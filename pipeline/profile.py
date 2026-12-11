@@ -1,54 +1,100 @@
-import csv
-from pathlib import Path
+import os
 import sys
+import warnings
 import pandas as pd
+import psycopg2
+from dotenv import load_dotenv
 
-# define  the 5 expected files in the data/raw directory
-EXPECTED_FILES ={
-    "business_raw.csv",
-    "checkin_raw.csv",
-    "review_raw.csv",
-    "tip_raw.csv",
-    "user_raw.csv"
+# Suppress pandas warning about using a raw psycopg2 connection
+warnings.filterwarnings("ignore", message='pandas only supports SQLAlchemy connectable (engine/connection) or database string URI for PostgreSQL, MySQL, SQLite, and Oracle. Using a raw DBAPI connection is not recommended and will be deprecated in a future version.')
+
+# Load environment variables from .env file
+load_dotenv()
+
+DB_CONFIG = {
+    "dbname": os.getenv("PGDATABASE"),
+    "user": os.getenv("PGUSER"),
+    "password": os.getenv("PGPASSWORD"),
+    "host": os.getenv("PGHOST"),
+    "port": os.getenv("PGPORT"),
 }
-for file in EXPECTED_FILES:
-    if not Path(f"data/raw/{file}").exists():
-        print(f"Warning: Expected file {file} not found in data/raw directory.")    
 
-# Increase the CSV field size limit to handle large text fields
-sys.setrecursionlimit(2000)
-csv.field_size_limit(sys.maxsize)
+EXPECTED_TABLES = [
+    "business",
+    "checkin",
+    "review",
+    "tip",
+    "user",
+]
 
-def profile_csvs(data_dir):
-    path = Path(data_dir)
-    if not path.exists():
-        print(f"Directory not found: {data_dir}")
-        return
 
-    for csv_file in path.glob("*.csv"):
-        print(f"--- Profiling: {csv_file.name} ---", flush=True)
-        try:
-            with open(csv_file, mode='r', encoding='utf-8', errors='replace') as f:
-                reader = csv.reader(f)
-                headers = next(reader, None)
-                row_count = sum(1 for _ in reader)
-                # missing values calculate nulls percentage, as values can be 'null' or empty or None or NaN.
-                df=pd.read_csv(csv_file)
+def validate_db_config():
+    missing = [key for key, value in DB_CONFIG.items() if not value]
+    if missing:
+        raise ValueError(f"Missing database environment variables for: {', '.join(missing)}")
+
+
+def profile_schema(schema="core"):
+    validate_db_config()
+    conn = None
+    summary = []
+
+    try:
+        conn = psycopg2.connect(**DB_CONFIG)
+
+        for table in EXPECTED_TABLES:
+            print(f"\n--- Profiling: {schema}.{table} ---", flush=True)
+            try:
+                # Double-quote identifiers so reserved words like "user" work safely
+                query = f'SELECT * FROM "{schema}"."{table}";'
+                df = pd.read_sql_query(query, conn)
+
+                row_count = len(df)
+                col_count = len(df.columns)
                 nulls_count = df.isnull().sum()
-                nulls_percentage = df.isnull().mean() * 100
-                print(f"Nulls percentage:\n{nulls_percentage}\n")
-                print(f"Columns: {headers}\n")
-                print(f"Column_count: {len(headers) if headers else 0}\n")
-                 # Duplicate detection
-                duplicate_rows = df.duplicated().sum()
-                print(f"Duplicate rows: {duplicate_rows}\n")
-                print(f"Total rows: {row_count}\n")
-               
-        except Exception as e:
-            print(f"Error reading {csv_file.name}: {e}\n")
-            # error handling: log the error and return faliure status
-            return False
+                nulls_percentage = (df.isnull().mean() * 100).round(2)
+                total_nulls = int(nulls_count.sum())
+                duplicate_rows = int(df.duplicated().sum())
+
+                print(f"Columns ({col_count}): {df.columns.tolist()}")
+                print(f"Total rows: {row_count}")
+                print(f"Duplicate rows: {duplicate_rows}")
+                print(f"Total nulls count: {total_nulls}\n")
+                print("Nulls by column:")
+                null_report = pd.DataFrame({
+                    "null_count": nulls_count,
+                    "null_pct": nulls_percentage,
+                })
+                print(null_report)
+
+                summary.append({
+                    "table_name": table,
+                    "column_count": col_count,
+                    "duplicate": duplicate_rows,
+                    "total_rows": row_count,
+                    "null_count": total_nulls,
+                })
+
+            except Exception as e:
+                print(f"Error profiling {schema}.{table}: {e}")
+                conn.rollback()
+
+        # Print summary as a DataFrame (matches your Excel layout)
+        if summary:
+            summary_df = pd.DataFrame(summary)
+            print("\n=== SUMMARY ===")
+            print(summary_df.to_string(index=False))
+
+    except Exception as e:
+        print(f"Database connection error: {e}")
+        return False
+    finally:
+        if conn:
+            conn.close()
+
+    return True
+
 
 if __name__ == "__main__":
-    target_dir = sys.argv[1] if len(sys.argv) > 1 else 'data/raw'
-    profile_csvs(target_dir)
+    target_schema = sys.argv[1] if len(sys.argv) > 1 else "core"
+    profile_schema(target_schema)
