@@ -91,7 +91,7 @@ def profile_schema(schema="core"):
     finally:
         if conn:
             conn.close()
-
+            
     return True
 
 

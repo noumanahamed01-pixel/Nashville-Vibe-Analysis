@@ -1,8 +1,8 @@
 # pipeline/transformation.py
 
-import os
-import psycopg2
-from dotenv import load_dotenv
+import os #os module provides a way of using operating system dependent functionality like reading or writing to the file system, interacting with environment variables, and executing shell commands.
+import psycopg2 #postgres database adapter for python 
+from dotenv import load_dotenv #dotenv is a python library that allows you to read key-value pairs from a .env file and set them as environment variables.
 
 
 def connect_db():
@@ -17,7 +17,8 @@ def connect_db():
 
 
 def run_transformations():
-    queries = {
+    queries = { # convert "null" string to actual NULL value for _rescued_data column and insert data into core tables from raw tables with appropriate type casting and conflict handling.
+        
         "business": """
             INSERT INTO core.business (
                 address, attributes, business_id, categories, city, hours,
@@ -39,7 +40,7 @@ def run_transformations():
                 review_count::integer,
                 stars::decimal(2, 1),
                 state,
-                _rescued_data
+                NULLIF(TRIM(_rescued_data), 'null') AS _rescued_data
             FROM raw.business
             ON CONFLICT (business_id) DO UPDATE
             SET
@@ -62,14 +63,16 @@ def run_transformations():
             INSERT INTO core.checkin (
                 business_id, date, _rescued_data
             )
-            SELECT
+            SELECT DISTINCT
                 business_id,
                 NULLIF(TRIM(split_date), '')::timestamp,
-                _rescued_data
+                NULLIF(NULLIF(TRIM(_rescued_data), ''), 'null') AS _rescued_data
             FROM raw.checkin,
             LATERAL unnest(string_to_array(date, ',')) AS split_date
             WHERE NULLIF(TRIM(split_date), '') IS NOT NULL
-            ON CONFLICT (business_id, date) DO NOTHING;
+            ON CONFLICT (business_id, date) DO UPDATE
+            SET 
+                _rescued_data = EXCLUDED._rescued_data;
         """,
         "review": """
             INSERT INTO core.review (
@@ -86,7 +89,7 @@ def run_transformations():
                 text,
                 useful::integer,
                 user_id,
-                _rescued_data
+                NULLIF(TRIM(_rescued_data), 'null') AS _rescued_data
             FROM raw.review
             ON CONFLICT (review_id) DO UPDATE
             SET
@@ -111,7 +114,7 @@ def run_transformations():
                 NULLIF(TRIM(date), '')::timestamp,
                 text,
                 user_id,
-                _rescued_data
+                NULLIF(TRIM(_rescued_data), 'null') AS _rescued_data
             FROM raw.tip;
         """,
         "user": """
@@ -146,7 +149,7 @@ def run_transformations():
                 useful::integer,
                 user_id,
                 NULLIF(TRIM(yelping_since), '')::timestamp,
-                _rescued_data
+                NULLIF(TRIM(_rescued_data), 'null') AS _rescued_data
             FROM raw.user
             ON CONFLICT (user_id) DO UPDATE
             SET
