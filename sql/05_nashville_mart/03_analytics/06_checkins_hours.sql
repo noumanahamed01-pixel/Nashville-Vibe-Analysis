@@ -1,5 +1,5 @@
 -- 6. Materialized Check-in Hourly Heatmap
--- DROP MATERIALIZED VIEW IF EXISTS mart.checkin_hour CASCADE;
+DROP MATERIALIZED VIEW IF EXISTS mart.checkin_hour CASCADE;
 CREATE MATERIALIZED VIEW mart.checkin_hour AS
 SELECT c.business_id, date_trunc('month', c.date)::date AS month_start,
        extract(isodow FROM c.date)::integer AS iso_day,

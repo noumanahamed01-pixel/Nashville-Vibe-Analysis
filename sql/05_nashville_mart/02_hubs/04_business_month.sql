@@ -38,6 +38,7 @@ WITH reviews AS (
 )
 SELECT b.business_id,
 	   m.month_start,
+	   TO_CHAR(m.month_start, 'Mon') AS month_name,
 	COALESCE(r.review_n,0) AS review_n,
 	COALESCE(r.star_n,0) AS stars_n,
 	COALESCE(r.n1,0) AS n1,

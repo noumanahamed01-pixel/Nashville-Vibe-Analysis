@@ -1,5 +1,5 @@
 -- 3. Materialized Category Bridge (32,370 pairs)
--- DROP MATERIALIZED VIEW IF EXISTS mart.bridge_business_category CASCADE;
+DROP MATERIALIZED VIEW IF EXISTS mart.bridge_business_category CASCADE;
 CREATE MATERIALIZED VIEW mart.bridge_business_category AS
 SELECT DISTINCT b.business_id, COALESCE(tags.category, 'Uncategorized') AS category
 FROM mart.v_business AS b
