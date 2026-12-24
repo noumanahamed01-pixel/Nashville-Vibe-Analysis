@@ -22,7 +22,7 @@ SELECT
 	business_id,
 	city,
 	review_n,
-	ROUND(star_sum::numeric / review_n,2) AS raw_mean,
-	ROUND(city_mean,2) AS city_mean,
-	ROUND((star_sum +20 * city_mean) / (review_n + 20),2) AS adjusted_mean
+	(star_sum::numeric / review_n) AS raw_mean,
+	city_mean,
+	(star_sum +20 * city_mean) / (review_n + 20) AS adjusted_mean
 FROM scores;

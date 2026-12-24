@@ -16,13 +16,13 @@ WITH labeled AS (
     SELECT business_id, count(*) FILTER (WHERE status = 'listed') AS listed_n,
            count(*) FILTER (WHERE status = 'unlisted') AS unlisted_n,
            count(*) FILTER (WHERE status = 'unknown') AS unknown_n,
-           ROUND(avg(stars) FILTER (WHERE status = 'listed'),2) AS listed_mean,
-           ROUND(avg(stars) FILTER (WHERE status = 'unlisted'),2) AS unlisted_mean
+           avg(stars) FILTER (WHERE status = 'listed') AS listed_mean,
+           avg(stars) FILTER (WHERE status = 'unlisted') AS unlisted_mean
     FROM labeled
     GROUP BY 1
 )
-SELECT *, ROUND(CASE WHEN listed_n >= 10 AND unlisted_n >= 10
-               THEN listed_mean - unlisted_mean END,2) AS gap_stars
+SELECT *, CASE WHEN listed_n >= 10 AND unlisted_n >= 10
+               THEN listed_mean - unlisted_mean END AS gap_stars
 FROM by_venue;
 
 CREATE UNIQUE INDEX uq_mart_elite_2021 ON mart.elite_2021 (business_id);

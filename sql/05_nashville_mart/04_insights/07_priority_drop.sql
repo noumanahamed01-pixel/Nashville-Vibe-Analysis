@@ -36,8 +36,8 @@ WITH quarters AS (
            eligible, eligible AND drop_at_least_half AS flagged
     FROM rates
 )
-SELECT business_id, prior_n, recent_n, ROUND(prior_mean,2) AS prior_mean, ROUND(recent_mean,2) AS recent_mean,
-       ROUND(delta_stars,2) AS delta_stars, ROUND(low_change_pp,2) AS low_change_pp, ROUND(welch_t,2) AS welch_t,
+SELECT business_id, prior_n, recent_n, prior_mean, recent_mean,
+       delta_stars, low_change_pp, welch_t,
        eligible, flagged,
        flagged AND COALESCE(welch_t <= -1.96, false) AS high_confidence_flag
 FROM scored;
