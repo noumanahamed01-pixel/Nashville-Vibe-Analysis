@@ -12,7 +12,7 @@ WITH annual AS (
 	GROUP BY 1,2
 ), segments AS (
 	SELECT business_id,
-		'ZIP' AS segment_type,
+		'ZIP' AS segment_type, -- ZIP and Category are the two segments we will use for analysis
 		zip_code As segment
 	FROM mart.v_business
 	UNION ALL
@@ -31,7 +31,7 @@ SELECT a.report_year,
 	SUM(a.review_n) AS review_n,
 	SUM(a.stars_sum) AS stars_sum,
 	SUM(a.low_n) AS low_n,
-	SUM(a.stars_sum) / NULLIF(SUM(a.review_n),0) AS avg_stars,
+	ROUND(SUM(a.stars_sum) / NULLIF(SUM(a.review_n),0),2) AS avg_stars,
 	SUM(a.checkin_n) AS checkin_n,
 	SUM(a.tip_n) AS tip_n
 FROM annual AS a
