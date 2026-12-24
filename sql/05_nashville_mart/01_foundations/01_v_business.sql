@@ -8,7 +8,8 @@ SELECT DISTINCT business_id,
 	latitude,
 	longitude,
 	stars as snapshot_stars,
-	review_count as snapshot_review_count
+	review_count as snapshot_review_count,
+	city
 FROM core.business
 WHERE city = 'Nashville' AND state = 'TN';	
 
