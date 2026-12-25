@@ -1,6 +1,6 @@
--- 4. Materialized Consolidated Monthly Fact (167,232 rows)
-DROP MATERIALIZED VIEW  IF EXISTS mart.business_month CASCADE;
-CREATE MATERIALIZED VIEW mart.business_month AS 
+-- 4. VIEW Consolidated Monthly Fact (167,232 rows)
+DROP VIEW IF EXISTS mart.business_month CASCADE;
+CREATE VIEW mart.business_month AS 
 WITH reviews AS (
 	SELECT r.business_id,
 		date_trunc('month',r.date)::date as month_start,
@@ -57,8 +57,5 @@ CROSS JOIN mart.dim_month AS m
 LEFT JOIN reviews As r USING (business_id,month_start)
 LEFT JOIN checkin AS c USING (business_id,month_start)
 LEFT JOIN tip As t USING (business_id,month_start);
-
-CREATE UNIQUE INDEX uq_mart_biz_month ON mart.business_month (business_id, month_start);
-CREATE INDEX idx_mart_biz_month_date ON mart.business_month (month_start, business_id);
 
 -- SELECT * FROM mart.business_month limit 100;
