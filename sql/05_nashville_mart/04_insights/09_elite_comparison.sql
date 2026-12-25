@@ -1,6 +1,6 @@
--- 9. Materialized 2021 Elite Reviewer Contrast
-DROP MATERIALIZED VIEW IF EXISTS mart.elite_2021 CASCADE;
-CREATE MATERIALIZED VIEW mart.elite_2021 AS
+-- 9. VIEW 2021 Elite Reviewer Contrast
+DROP VIEW IF EXISTS mart.elite_2021 CASCADE;
+CREATE VIEW mart.elite_2021 AS
 WITH labeled AS (
     SELECT r.business_id, r.stars,
            CASE WHEN u.user_id IS NULL THEN 'unknown'
@@ -24,7 +24,3 @@ WITH labeled AS (
 SELECT *, CASE WHEN listed_n >= 10 AND unlisted_n >= 10
                THEN listed_mean - unlisted_mean END AS gap_stars
 FROM by_venue;
-
-CREATE UNIQUE INDEX uq_mart_elite_2021 ON mart.elite_2021 (business_id);
-
-COMMIT;
