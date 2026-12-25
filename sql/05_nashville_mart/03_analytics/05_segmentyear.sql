@@ -21,7 +21,8 @@ WITH annual AS (
 		category 
 	FROM mart.bridge_business_category
 )
-SELECT a.report_year,
+SELECT 
+	a.report_year,
 	s.segment_type,
 	s.segment,
 	COUNT(*) AS listing_n,
@@ -33,10 +34,11 @@ SELECT a.report_year,
 	SUM(a.low_n) AS low_n,
 	ROUND(SUM(a.stars_sum) / NULLIF(SUM(a.review_n),0),2) AS avg_stars,
 	SUM(a.checkin_n) AS checkin_n,
-	SUM(a.tip_n) AS tip_n
+	SUM(a.tip_n) AS tip_n,
+	a.business_id
 FROM annual AS a
 JOIN mart.v_business as b USING (business_id)
 JOIN segments AS s USING (business_id)
-GROUP BY 1, 2, 3;
+GROUP BY a.report_year, s.segment_type, s.segment, a.business_id;
 
 SELECT * FROM mart.segment_year;
