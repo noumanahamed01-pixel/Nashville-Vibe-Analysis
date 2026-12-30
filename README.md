@@ -27,17 +27,17 @@ This project turns five Yelp-style CSV extracts into a PostgreSQL reporting mart
 ### 1. Market Overview
 How big is the market and how did activity move over two years? KPI cards, business density map, monthly reviews against check-ins, and the star distribution.
 
-![Market Overview page](docs/images/01_market_overview.png)
+![Market Overview page](docs/img/01_market_overview.png)
 
 ### 2. Customer Engagement
 When do people check in, and how do ratings behave? A weekday by hour check-in heatmap, review volume against rating, Bayesian-adjusted rankings, and the monthly share of one- and two-star reviews.
 
-![Customer Engagement page](docs/images/02_customer_engagement.png)
+![Customer Engagement page](docs/img/02_customer_engagement.png)
 
 ### 3. Business Risk and Actions
 The decision page. A flagged shortlist from `mart.priority` with Q3 and Q4 means, the change, a Welch t-statistic and a status, plus a monthly trend for the selected venue.
 
-![Business Risk and Actions page](docs/images/03_business_risk_actions.png)
+![Business Risk and Actions page](docs/img/03_business_risk_actions.png)
 
 ## The first three calls
 
@@ -99,7 +99,7 @@ flowchart TD
 
 ## Data model
 
-![Power BI data model](docs/images/power_bi_data_model.png)
+![Power BI data model](docs/img/power_bi_data_model.png)
 
 Every mart object has one stated grain. This matters because Power BI sums whatever rows it is given.
 
@@ -180,7 +180,7 @@ The problems below changed how the pipeline or the model works. Each one would h
 
 ## n8n automation
 
-![n8n workflow](docs/images/n8n_workflow.png)
+![n8n workflow](docs/img/n8n_workflow.png)
 
 The workflow reads the priority shortlist from PostgreSQL, checks the result, and only then writes and sends it.
 
