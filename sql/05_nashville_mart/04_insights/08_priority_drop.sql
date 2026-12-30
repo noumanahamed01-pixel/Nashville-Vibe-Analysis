@@ -1,4 +1,4 @@
--- 7. Priority Shortlist View (with zero-count guard & exact Welch t-statistic)
+-- 7. Priority Shortlist View (zero-count guard, Welch t-statistic, Welch-Satterthwaite df, heuristic screening flag)
 CREATE OR REPLACE VIEW mart.priority AS
 WITH quarters AS (
     SELECT business_id,
@@ -33,11 +33,28 @@ WITH quarters AS (
     SELECT business_id, prior_n, recent_n, prior_mean, recent_mean,
            recent_mean - prior_mean AS delta_stars, low_change_pp,
            (recent_mean - prior_mean) / NULLIF(SQRT(prior_var / prior_n + recent_var / recent_n), 0) AS welch_t,
+           CASE
+               WHEN prior_n >= 2 AND recent_n >= 2 THEN
+                   ROUND((
+                       POWER((prior_var / prior_n) + (recent_var / recent_n), 2)
+                       / NULLIF(
+                           (POWER(prior_var / prior_n, 2) / (prior_n - 1))
+                           + (POWER(recent_var / recent_n, 2) / (recent_n - 1)),
+                           0
+                       )
+                   )::numeric, 1)
+           END AS welch_df,
            eligible, eligible AND drop_at_least_half AS flagged
     FROM rates
 )
 SELECT business_id, prior_n, recent_n, prior_mean, recent_mean,
        delta_stars, low_change_pp, welch_t,
        eligible, flagged,
-       flagged AND COALESCE(welch_t <= -1.96, false) AS high_confidence_flag
+       flagged AND COALESCE(welch_t <= -1.96, false) AS strong_decline_signal,
+       welch_df,
+       CASE
+           WHEN flagged AND COALESCE(welch_t <= -1.96, false) THEN 'Strong Signal'
+           WHEN flagged THEN 'Flagged'
+           ELSE 'Normal'
+       END AS status
 FROM scored;

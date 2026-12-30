@@ -38,6 +38,8 @@ def profile_schema(schema="core"):
     validate_db_config()
     conn = None
     summary = []
+    # existing connection &summary setup ...
+    failed_tables = []
 
     try:
         conn = psycopg2.connect(**DB_CONFIG)
@@ -78,12 +80,16 @@ def profile_schema(schema="core"):
             except Exception as e:
                 print(f"Error profiling {schema}.{table}: {e}")
                 conn.rollback()
+                failed_tables.append(table)
 
         # Print summary as a DataFrame (matches your Excel layout)
         if summary:
             summary_df = pd.DataFrame(summary)
             print("\n=== SUMMARY ===")
             print(summary_df.to_string(index=False))
+        if failed_tables:
+            print(f"\nFailed to profile tables: {', '.join(failed_tables)}")
+            return False
 
     except Exception as e:
         print(f"Database connection error: {e}")
@@ -97,4 +103,5 @@ def profile_schema(schema="core"):
 
 if __name__ == "__main__":
     target_schema = sys.argv[1] if len(sys.argv) > 1 else "core"
-    profile_schema(target_schema)
+    success = profile_schema(target_schema)
+    sys.exit(0 if success else 1)

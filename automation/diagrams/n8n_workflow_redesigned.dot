@@ -1,0 +1,59 @@
+digraph NashvilleAutomation {
+  graph [
+    rankdir=LR,
+    bgcolor="#F7F9FC",
+    pad="0.35",
+    nodesep="0.55",
+    ranksep="0.75",
+    splines=ortho,
+    fontname="DejaVu Sans",
+    fontsize=18,
+    label="NASHVILLE VIBE ANALYSIS  |  n8n MART REPORT PIPELINE\nPreflight validation → two independent reports → Sheets + CSV email delivery",
+    labelloc=t,
+    labeljust=l,
+    fontcolor="#172B4D"
+  ];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.12", penwidth=1.5, color="#9AA8B8", fontcolor="#172B4D"];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#718096", penwidth=1.5, arrowsize=0.8];
+
+  subgraph cluster_control {
+    label="01  CONTROL & VALIDATION";
+    color="#C8D6E5"; fillcolor="#EFF4FA"; style="rounded,filled"; penwidth=1.2;
+    ST [label="Schedule Trigger\nConfigured schedule", shape=oval, fillcolor="#E7F0FF", color="#3978C5"];
+    VAL [label="PostgreSQL · Validate Mart\nsegment_year + priority row counts\nreturns is_valid", fillcolor="#E7F0FF", color="#3978C5"];
+    IF [label="IF · is_valid?", shape=diamond, fillcolor="#FFF3D6", color="#C58A18", margin="0.16,0.08"];
+    ERR [label="Stop and Error\nNo report is sent", fillcolor="#FCE8E6", color="#C43B35"];
+    ST -> VAL -> IF;
+    IF -> ERR [label="FALSE", color="#C43B35", fontcolor="#A52E2A"];
+  }
+
+  subgraph cluster_segment {
+    label="02  REPORT A · SEGMENT PERFORMANCE";
+    color="#A8C8E8"; fillcolor="#F1F7FD"; style="rounded,filled"; penwidth=1.2;
+    SY [label="PostgreSQL · Segment Year\nRead mart.segment_year", fillcolor="#E7F0FF", color="#3978C5"];
+    GS [label="Google Sheets\nAppend segment rows", fillcolor="#E8F6EC", color="#32965B"];
+    CSV [label="Convert to File\nSegment CSV", fillcolor="#F0ECFF", color="#7963C7"];
+    WAIT [label="Wait · Optional\nOnly if rate limiting requires it", fillcolor="#F4F5F7", color="#7D8792", style="rounded,dashed,filled"];
+    MAIL [label="Gmail\nSend segment CSV", fillcolor="#FDECEF", color="#C75A75"];
+    SY -> GS [color="#32965B"];
+    SY -> CSV [color="#7963C7"];
+    CSV -> WAIT -> MAIL [color="#7963C7"];
+  }
+
+  subgraph cluster_priority {
+    label="03  REPORT B · BUSINESS RISK SHORTLIST";
+    color="#D8C3A5"; fillcolor="#FCF7F0"; style="rounded,filled"; penwidth=1.2;
+    PR [label="PostgreSQL · Priority Q3–Q4\nRead flagged rows from mart.priority", fillcolor="#E7F0FF", color="#3978C5"];
+    GS2 [label="Google Sheets\nAppend priority rows", fillcolor="#E8F6EC", color="#32965B"];
+    CSV2 [label="Convert to File\nPriority CSV", fillcolor="#F0ECFF", color="#7963C7"];
+    WAIT2 [label="Wait · Optional\nOnly if rate limiting requires it", fillcolor="#F4F5F7", color="#7D8792", style="rounded,dashed,filled"];
+    MAIL2 [label="Gmail\nSend priority CSV", fillcolor="#FDECEF", color="#C75A75"];
+    PR -> GS2 [color="#32965B"];
+    PR -> CSV2 [color="#7963C7"];
+    CSV2 -> WAIT2 -> MAIL2 [color="#7963C7"];
+  }
+
+  IF -> SY [label="TRUE", color="#2C8C5A", fontcolor="#23764B"];
+  IF -> PR [label="TRUE", color="#2C8C5A", fontcolor="#23764B"];
+
+}
