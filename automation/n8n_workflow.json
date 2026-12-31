@@ -18,7 +18,7 @@
         -1024,
         -48
       ],
-      "id": "268acd76-714b-45c3-a575-6fdde042351a",
+      "id": "",
       "name": "Schedule Trigger"
     },
     {
@@ -29,14 +29,14 @@
           "value": "1NRppkTjq8K8w5-nk4c-vNH2hbWWp2v0vla7Y7SGyXcU",
           "mode": "list",
           "cachedResultName": "segment_report_n8n",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NRppkTjq8K8w5-nk4c-vNH2hbWWp2v0vla7Y7SGyXcU/edit?usp=drivesdk"
+          "cachedResultUrl": ""
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NRppkTjq8K8w5-nk4c-vNH2hbWWp2v0vla7Y7SGyXcU/edit#gid=0"
+          "cachedResultUrl": ""
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -186,18 +186,18 @@
         -64,
         16
       ],
-      "id": "6e1c468f-3cdf-483a-8071-12dfc4f38c2c",
+      "id": "",
       "name": "Append row in sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "js42tEpZNamLywsM",
+          "id": "",
           "name": "Google Sheets account 2"
         }
       }
     },
     {
       "parameters": {
-        "sendTo": "noumanahamed01@gmail.com",
+        "sendTo": "",
         "subject": "Automated Segment Analytics Report",
         "emailType": "text",
         "message": "Automated Segment Analytics Report Ready for review",
@@ -218,12 +218,12 @@
         704,
         16
       ],
-      "id": "f2ab67a0-699b-438a-b072-e1ba3d022ede",
+      "id": "",
       "name": "Send a message",
       "webhookId": "beed455f-98ff-4649-8301-efc31a7dc1db",
       "credentials": {
         "gmailOAuth2": {
-          "id": "VTGOmXNEZvIarwfH",
+          "id": "",
           "name": "Gmail account"
         }
       }
@@ -236,7 +236,7 @@
         464,
         16
       ],
-      "id": "583b6af3-664e-4334-a88d-fae3874bd578",
+      "id": "",
       "name": "Wait",
       "webhookId": "5153fd6c-696d-45a4-b348-524bc686ab0c"
     },
@@ -251,7 +251,7 @@
         192,
         16
       ],
-      "id": "5d090d3b-7422-4700-aba7-1172b9ad4d04",
+      "id": "",
       "name": "Convert to File"
     },
     {
@@ -312,11 +312,11 @@
         -304,
         -240
       ],
-      "id": "727336fb-1fa3-4113-8e34-ad8b3557e8fb",
+      "id": "",
       "name": "Priority(Q3-Q4)",
       "credentials": {
         "postgres": {
-          "id": "S2hIOpjaNkAZQyfV",
+          "id": "",
           "name": "Postgres account 2"
         }
       }
@@ -333,13 +333,13 @@
         -784,
         -64
       ],
-      "id": "0de757e8-fbcf-404a-b283-2c361cb92b68",
+      "id": "",
       "name": "Segment_year(2020-21)",
       "alwaysOutputData": false,
       "executeOnce": false,
       "credentials": {
         "postgres": {
-          "id": "jsZYN6mxamFWFz77",
+          "id": "",
           "name": "Postgres account"
         }
       }
@@ -349,17 +349,17 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1Vt6FWazSb8cP8i8r9Rjdx1dPQvugR470C3VLT7aOuT0",
+          "value": "",
           "mode": "list",
           "cachedResultName": "Priority_Drop_n8n",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Vt6FWazSb8cP8i8r9Rjdx1dPQvugR470C3VLT7aOuT0/edit?usp=drivesdk"
+          "cachedResultUrl": ""
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Vt6FWazSb8cP8i8r9Rjdx1dPQvugR470C3VLT7aOuT0/edit#gid=0"
+          "cachedResultUrl": ""
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -479,11 +479,11 @@
         -48,
         -240
       ],
-      "id": "20e084d6-ec00-4262-8ba8-a68849b1dc4f",
+      "id": "",
       "name": "Append row in sheet1",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "js42tEpZNamLywsM",
+          "id": "",
           "name": "Google Sheets account 2"
         }
       }
@@ -499,7 +499,7 @@
         176,
         -240
       ],
-      "id": "842a55b9-1775-4e82-a917-c325ea556eb4",
+      "id": "",
       "name": "Convert to File1"
     },
     {
@@ -510,13 +510,13 @@
         464,
         -240
       ],
-      "id": "f6c12b84-2d93-4dab-8993-dd98198a74fb",
+      "id": "",
       "name": "Wait1",
       "webhookId": "3992aa26-3d93-47d7-a166-70ad98bc75fb"
     },
     {
       "parameters": {
-        "sendTo": "noumanahamed01@gmail.com",
+        "sendTo": "",
         "subject": "Nashville-Vibe-Alert: Businesses with Significant Q3-Q4 Rating Declines",
         "emailType": "text",
         "message": "Automated screening identified businesses with Q3 to Q4 rating decline of 0.50 stars or greater, combined with a string decline signal (welch's t <=-1.96).  Please review the flagged businesses on the Priority Shortlist tab in the Nashville Vibe dashboard for root-cause investigation. ",
@@ -528,12 +528,12 @@
         688,
         -240
       ],
-      "id": "f97a4fc4-bd33-4b3d-90b6-18db9df854ab",
+      "id": "",
       "name": "Send a message1",
       "webhookId": "dc17cd56-47b4-4dd9-ad17-5ba9f232a988",
       "credentials": {
         "gmailOAuth2": {
-          "id": "VTGOmXNEZvIarwfH",
+          "id": "",
           "name": "Gmail account"
         }
       }
@@ -550,11 +550,11 @@
         -640,
         176
       ],
-      "id": "3d64a233-7ad5-48a0-8251-45afdec8c366",
+      "id": "",
       "name": "Execute a SQL query",
       "credentials": {
         "postgres": {
-          "id": "S2hIOpjaNkAZQyfV",
+          "id": "",
           "name": "Postgres account 2"
         }
       }
