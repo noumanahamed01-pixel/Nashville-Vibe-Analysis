@@ -96,7 +96,8 @@ flowchart TD
 | **report** | Power BI reads the mart. The n8n workflow reads `mart.priority`. |
 
 [`pipeline/profile.py`](pipeline/profile.py) reads the core schema directly and reports column counts, null percentages and duplicate rows for all five tables. The final run found zero duplicates in every table.
-
+['NOTE]
+For a detailed architecture breakdown, see ['docs/architecture.md'](docs/architecture.md).
 ## Data model
 
 ![Power BI data model](docs/img/power_bi_data_model.png)
