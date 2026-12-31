@@ -15,11 +15,268 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
-        -1024,
-        -48
+        -1200,
+        -32
       ],
       "id": "268acd76-714b-45c3-a575-6fdde042351a",
       "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "Automated Segment Analytics Report",
+        "emailType": "text",
+        "message": "Automated Segment Analytics Report Ready for review",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "segment_year_n8n"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        -160
+      ],
+      "id": "",
+      "name": "Send a message",
+      "webhookId": "beed455f-98ff-4649-8301-efc31a7dc1db",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -160
+      ],
+      "id": "583b6af3-664e-4334-a88d-fae3874bd578",
+      "name": "Wait",
+      "webhookId": "5153fd6c-696d-45a4-b348-524bc686ab0c"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "segment_year_n8n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        -144
+      ],
+      "id": "5d090d3b-7422-4700-aba7-1172b9ad4d04",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4a9b793d-268d-4b96-afa2-a526a4cd9100",
+              "leftValue": "={{ $('Total_Segment_Year_Row_Count').item.json.total_segment_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "0d8a70c0-2789-4231-bf24-71913879dd5d",
+              "leftValue": "={{ $json.total_priority_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -560,
+        -32
+      ],
+      "id": "4c943aba-2352-4df3-b8d8-4ece52cf684d",
+      "name": "If",
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT \n  b.business_name,\n  p.prior_n AS Q3_Reviews,\n  p.recent_n AS Q4_Reviews,\n  ROUND(p.prior_mean, 2) AS Q3_Avg_Rating,\n  ROUND(p.recent_mean, 2) AS Q4_Avg_Rating,\n  ROUND(p.delta_stars, 2) AS Change_stars,\n  ROUND(p.low_change_pp, 1) AS Low_Rating_change_pp,\n  Round(p.welch_t::numeric, 2) As Welch_t,\n  p.welch_df,\n  p.status\nFROM mart.priority AS p \nJOIN mart.v_business AS b USING(business_id)\nWHERE p.flagged IS TRUE\nORDER BY p.welch_t ASC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -240,
+        48
+      ],
+      "id": "",
+      "name": "Priority(Q3-Q4)",
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM mart.segment_year LIMIT 500;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -352,
+        -192
+      ],
+      "id": "",
+      "name": "Segment_year(2020-21)",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "Priority_Drop_n8n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        256
+      ],
+      "id": "842a55b9-1775-4e82-a917-c325ea556eb4",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        256
+      ],
+      "id": "f6c12b84-2d93-4dab-8993-dd98198a74fb",
+      "name": "Wait1",
+      "webhookId": "3992aa26-3d93-47d7-a166-70ad98bc75fb"
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "Nashville-Vibe-Alert: Businesses with Significant Q3-Q4 Rating Declines",
+        "emailType": "text",
+        "message": "Automated screening identified businesses with Q3 to Q4 rating decline of 0.50 stars or greater, combined with a string decline signal (welch's t <=-1.96).  Please review the flagged businesses on the Priority Shortlist tab in the Nashville Vibe dashboard for root-cause investigation. ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        256
+      ],
+      "id": "f97a4fc4-bd33-4b3d-90b6-18db9df854ab",
+      "name": "Send a message1",
+      "webhookId": "dc17cd56-47b4-4dd9-ad17-5ba9f232a988",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "Row Count Mismatch"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        192
+      ],
+      "id": "b813d4e9-2c35-4ade-be68-f7355ca98046",
+      "name": "Stop and Error",
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) AS Total_Priority_count FROM mart.priority;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -784,
+        -32
+      ],
+      "id": "20aa0169-e2b0-4013-86ef-15e10ab0d37c",
+      "name": "Total_Priority_Row_Count",
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) AS Total_Segment_count FROM mart.segment_year;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        -1008,
+        -32
+      ],
+      "id": "3d64a233-7ad5-48a0-8251-45afdec8c366",
+      "name": "Total_Segment_Year_Row_Count",
+      "executeOnce": true,
+      "alwaysOutputData": false,
+      "credentials": {
+        "postgres": {
+          "id": "",
+          "name": ""
+        }
+      }
     },
     {
       "parameters": {
@@ -29,14 +286,14 @@
           "value": "1NRppkTjq8K8w5-nk4c-vNH2hbWWp2v0vla7Y7SGyXcU",
           "mode": "list",
           "cachedResultName": "segment_report_n8n",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NRppkTjq8K8w5-nk4c-vNH2hbWWp2v0vla7Y7SGyXcU/edit?usp=drivesdk"
+          "cachedResultUrl": ""
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NRppkTjq8K8w5-nk4c-vNH2hbWWp2v0vla7Y7SGyXcU/edit#gid=0"
+          "cachedResultUrl": ""
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -64,7 +321,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "segment_type",
@@ -73,7 +331,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "segment",
@@ -82,7 +341,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "listing_n",
@@ -91,7 +351,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "is_open",
@@ -100,7 +361,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "known_status_n",
@@ -109,7 +371,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "reviewed_listing_n",
@@ -118,7 +381,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "review_n",
@@ -127,7 +391,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "stars_sum",
@@ -136,7 +401,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "low_n",
@@ -145,7 +411,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "avg_stars",
@@ -154,7 +421,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "checkin_n",
@@ -163,7 +431,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "tip_n",
@@ -172,7 +441,8 @@
               "defaultMatch": false,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             }
           ],
           "attemptToConvertTypes": false,
@@ -183,164 +453,15 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -64,
-        16
+        -112,
+        -320
       ],
       "id": "6e1c468f-3cdf-483a-8071-12dfc4f38c2c",
-      "name": "Append row in sheet",
+      "name": "Append row in segment_report_n8n.csv",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "js42tEpZNamLywsM",
-          "name": "Google Sheets account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "sendTo": "noumanahamed01@gmail.com",
-        "subject": "Automated Segment Analytics Report",
-        "emailType": "text",
-        "message": "Automated Segment Analytics Report Ready for review",
-        "options": {
-          "appendAttribution": false,
-          "attachmentsUi": {
-            "attachmentsBinary": [
-              {
-                "property": "segment_year_n8n"
-              }
-            ]
-          }
-        }
-      },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
-      "position": [
-        704,
-        16
-      ],
-      "id": "f2ab67a0-699b-438a-b072-e1ba3d022ede",
-      "name": "Send a message",
-      "webhookId": "beed455f-98ff-4649-8301-efc31a7dc1db",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "VTGOmXNEZvIarwfH",
-          "name": "Gmail account"
-        }
-      }
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.2,
-      "position": [
-        464,
-        16
-      ],
-      "id": "583b6af3-664e-4334-a88d-fae3874bd578",
-      "name": "Wait",
-      "webhookId": "5153fd6c-696d-45a4-b348-524bc686ab0c"
-    },
-    {
-      "parameters": {
-        "binaryPropertyName": "segment_year_n8n",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.convertToFile",
-      "typeVersion": 1.2,
-      "position": [
-        192,
-        16
-      ],
-      "id": "5d090d3b-7422-4700-aba7-1172b9ad4d04",
-      "name": "Convert to File"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "4a9b793d-268d-4b96-afa2-a526a4cd9100",
-              "leftValue": 0,
-              "rightValue": 0,
-              "operator": {
-                "type": "number",
-                "operation": "gt"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        -512,
-        -80
-      ],
-      "id": "4c943aba-2352-4df3-b8d8-4ece52cf684d",
-      "name": "If"
-    },
-    {
-      "parameters": {
-        "errorMessage": "Row Counts mismatch"
-      },
-      "type": "n8n-nodes-base.stopAndError",
-      "typeVersion": 1,
-      "position": [
-        -288,
-        224
-      ],
-      "id": "0d4593c5-d585-483b-8f44-01aad370c574",
-      "name": "Stop and Error"
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT \n  b.business_name,\n  p.prior_n AS Q3_Reviews,\n  p.recent_n AS Q4_Reviews,\n  ROUND(p.prior_mean, 2) AS Q3_Avg_Rating,\n  ROUND(p.recent_mean, 2) AS Q4_Avg_Rating,\n  ROUND(p.delta_stars, 2) AS Change_stars,\n  ROUND(p.low_change_pp, 1) AS Low_Rating_change_pp,\n  Round(p.welch_t::numeric, 2) As Welch_t,\n  p.welch_df,\n  p.status\nFROM mart.priority AS p \nJOIN mart.v_business AS b USING(business_id)\nWHERE p.flagged IS TRUE\nORDER BY p.welch_t ASC;",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.9,
-      "position": [
-        -304,
-        -240
-      ],
-      "id": "727336fb-1fa3-4113-8e34-ad8b3557e8fb",
-      "name": "Priority(Q3-Q4)",
-      "credentials": {
-        "postgres": {
-          "id": "S2hIOpjaNkAZQyfV",
-          "name": "Postgres account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT * FROM mart.segment_year;\n",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.9,
-      "position": [
-        -784,
-        -64
-      ],
-      "id": "0de757e8-fbcf-404a-b283-2c361cb92b68",
-      "name": "Segment_year(2020-21)",
-      "alwaysOutputData": false,
-      "executeOnce": false,
-      "credentials": {
-        "postgres": {
-          "id": "jsZYN6mxamFWFz77",
-          "name": "Postgres account"
+          "id": "",
+          "name": ""
         }
       }
     },
@@ -352,14 +473,14 @@
           "value": "1Vt6FWazSb8cP8i8r9Rjdx1dPQvugR470C3VLT7aOuT0",
           "mode": "list",
           "cachedResultName": "Priority_Drop_n8n",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Vt6FWazSb8cP8i8r9Rjdx1dPQvugR470C3VLT7aOuT0/edit?usp=drivesdk"
+          "cachedResultUrl": ""
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Vt6FWazSb8cP8i8r9Rjdx1dPQvugR470C3VLT7aOuT0/edit#gid=0"
+          "cachedResultUrl": ""
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -476,86 +597,15 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -48,
-        -240
+        -16,
+        48
       ],
       "id": "20e084d6-ec00-4262-8ba8-a68849b1dc4f",
-      "name": "Append row in sheet1",
+      "name": "Append row in priority_n8n",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "js42tEpZNamLywsM",
-          "name": "Google Sheets account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "binaryPropertyName": "Priority_Drop_n8n",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.convertToFile",
-      "typeVersion": 1.2,
-      "position": [
-        176,
-        -240
-      ],
-      "id": "842a55b9-1775-4e82-a917-c325ea556eb4",
-      "name": "Convert to File1"
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.2,
-      "position": [
-        464,
-        -240
-      ],
-      "id": "f6c12b84-2d93-4dab-8993-dd98198a74fb",
-      "name": "Wait1",
-      "webhookId": "3992aa26-3d93-47d7-a166-70ad98bc75fb"
-    },
-    {
-      "parameters": {
-        "sendTo": "noumanahamed01@gmail.com",
-        "subject": "Nashville-Vibe-Alert: Businesses with Significant Q3-Q4 Rating Declines",
-        "emailType": "text",
-        "message": "Automated screening identified businesses with Q3 to Q4 rating decline of 0.50 stars or greater, combined with a string decline signal (welch's t <=-1.96).  Please review the flagged businesses on the Priority Shortlist tab in the Nashville Vibe dashboard for root-cause investigation. ",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
-      "position": [
-        688,
-        -240
-      ],
-      "id": "f97a4fc4-bd33-4b3d-90b6-18db9df854ab",
-      "name": "Send a message1",
-      "webhookId": "dc17cd56-47b4-4dd9-ad17-5ba9f232a988",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "VTGOmXNEZvIarwfH",
-          "name": "Gmail account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "SELECT COUNT(*) AS total_count FROM mart.segment_year;",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.9,
-      "position": [
-        -640,
-        176
-      ],
-      "id": "3d64a233-7ad5-48a0-8251-45afdec8c366",
-      "name": "Execute a SQL query",
-      "credentials": {
-        "postgres": {
-          "id": "S2hIOpjaNkAZQyfV",
-          "name": "Postgres account 2"
+          "id": "",
+          "name": ""
         }
       }
     }
@@ -566,18 +616,7 @@
       "main": [
         [
           {
-            "node": "Segment_year(2020-21)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Append row in sheet": {
-      "main": [
-        [
-          {
-            "node": "Convert to File",
+            "node": "Total_Segment_Year_Row_Count",
             "type": "main",
             "index": 0
           }
@@ -610,12 +649,12 @@
       "main": [
         [
           {
-            "node": "Append row in sheet",
+            "node": "Priority(Q3-Q4)",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Priority(Q3-Q4)",
+            "node": "Segment_year(2020-21)",
             "type": "main",
             "index": 0
           }
@@ -633,12 +672,12 @@
       "main": [
         [
           {
-            "node": "If",
+            "node": "Append row in segment_report_n8n.csv",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Execute a SQL query",
+            "node": "Convert to File",
             "type": "main",
             "index": 0
           }
@@ -649,16 +688,10 @@
       "main": [
         [
           {
-            "node": "Append row in sheet1",
+            "node": "Append row in priority_n8n",
             "type": "main",
             "index": 0
-          }
-        ]
-      ]
-    },
-    "Append row in sheet1": {
-      "main": [
-        [
+          },
           {
             "node": "Convert to File1",
             "type": "main",
@@ -689,7 +722,7 @@
         ]
       ]
     },
-    "Execute a SQL query": {
+    "Total_Priority_Row_Count": {
       "main": [
         [
           {
@@ -698,6 +731,27 @@
             "index": 0
           }
         ]
+      ]
+    },
+    "Total_Segment_Year_Row_Count": {
+      "main": [
+        [
+          {
+            "node": "Total_Priority_Row_Count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in segment_report_n8n.csv": {
+      "main": [
+        []
+      ]
+    },
+    "Append row in priority_n8n": {
+      "main": [
+        []
       ]
     }
   },
@@ -709,7 +763,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "availableInMCP": false
   },
-  "versionId": "a11a4bde-90c6-479a-a549-b31316ce89ea",
+  "versionId": "ff27291a-b835-45f5-929d-c6cedfc24153",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "65ee7980ba8a84f4c5f4aa5c8a13bc58a8f79e1a274c251ac58da98116f9b7f4"
