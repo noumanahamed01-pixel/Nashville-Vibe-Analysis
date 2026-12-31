@@ -1,40 +1,11 @@
-flowchart LR
-    subgraph CONTROL["CONTROL & VALIDATION"]
-        ST([Schedule Trigger]) --> VAL["PostgreSQL · Validate Mart Readiness"]
-        VAL --> IF{"IF · is_valid = true?"}
-        IF -- "False" --> ERR["Stop and Error"]
-    end
-
-    IF -- "True" --> SY["PostgreSQL · Segment Year Query"]
-    IF -- "True" --> PR["PostgreSQL · Priority Q3–Q4 Query"]
-
-    subgraph SEG["REPORT 01 · SEGMENT PERFORMANCE"]
-        SY --> SHT1["Google Sheets · Append Segment Rows"]
-        SY --> CSV1["Convert to File · Segment CSV"]
-        CSV1 --> WAIT1["Wait · Optional rate-limit delay"]
-        WAIT1 --> MAIL1["Gmail · Send Segment Report"]
-    end
-
-    subgraph PRI["REPORT 02 · BUSINESS RISK SHORTLIST"]
-        PR --> SHT2["Google Sheets · Append Priority Rows"]
-        PR --> CSV2["Convert to File · Priority CSV"]
-        CSV2 --> WAIT2["Wait · Optional rate-limit delay"]
-        WAIT2 --> MAIL2["Gmail · Send Priority Report"]
-    end
-
-    classDef trigger fill:#E8F2FF,stroke:#3978C5,color:#17365D,stroke-width:1.6px;
-    classDef postgres fill:#EAF4FF,stroke:#3978C5,color:#17365D,stroke-width:1.4px;
-    classDef decision fill:#FFF4D6,stroke:#C58A18,color:#5B3B00,stroke-width:1.8px;
-    classDef sheets fill:#E8F6EC,stroke:#32965B,color:#174D2D,stroke-width:1.4px;
-    classDef file fill:#F0ECFF,stroke:#7963C7,color:#382D70,stroke-width:1.4px;
-    classDef mail fill:#FDECEF,stroke:#C75A75,color:#6E2639,stroke-width:1.4px;
-    classDef error fill:#FCE8E6,stroke:#C43B35,color:#6E1D1A,stroke-width:1.8px;
-    classDef wait fill:#F4F5F7,stroke:#7D8792,color:#3F4650,stroke-dasharray:4 3;
-    class ST trigger;
-    class VAL,SY,PR postgres;
-    class IF decision;
-    class SHT1,SHT2 sheets;
-    class CSV1,CSV2 file;
-    class WAIT1,WAIT2 wait;
-    class MAIL1,MAIL2 mail;
-    class ERR error;
+flowchart TD
+    ST([Schedule Trigger]) --> C1["Total_Segment_Year_Row_Count"]
+    C1 --> C2["Total_Priority_Row_Count"]
+    C2 --> IF{"IF: both counts > 0"}
+    IF -- false --> ERR["Stop and Error"]
+    IF -- true --> SY["Segment_year(2020-21)<br/>LIMIT 500"]
+    IF -- true --> PR["Priority(Q3-Q4)<br/>flagged venues"]
+    SY --> S1["Append row in segment_report_n8n"]
+    SY --> F1["Convert to File (CSV)"] --> W1["Wait"] --> M1["Send a message<br/>segment report"]
+    PR --> S2["Append row in priority_n8n"]
+    PR --> F2["Convert to File1 (CSV)"] --> W2["Wait1"] --> M2["Send a message1<br/>rating-decline alert"]
