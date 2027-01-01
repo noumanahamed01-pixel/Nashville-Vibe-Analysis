@@ -2,7 +2,7 @@
 
 A weekly n8n workflow, `Nashville-Vibe-Analysis_Mart_Report_Pipeline`, that checks the PostgreSQL mart and then delivers two reports to Google Sheets and Gmail.
 
-![n8n workflow run](diagrams/n8n_workflow.png)
+![n8n workflow run](docs/img/n8n_workflow.png)
 
 ## Flow
 
